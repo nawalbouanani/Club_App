@@ -1,0 +1,209 @@
+openapi: 3.0.4
+info:
+  title:  Social Service API
+  description: Microservicio de PHP para los perfiles
+  version: 0.1.9
+
+servers:
+  - url: http://localhost:8001
+    description: Servidor local, de momento
+
+
+paths:
+  /users/{userId}:
+    get:
+      summary: Obtener perfil de usuario
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del usuario
+      responses: 
+        "200": 
+          description: OK
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/Profile'
+        "400":
+          description: Error en parámetros
+        "404":
+          description: Not Found
+    put:
+      summary: Editar perfil de usuario
+      requestBody:
+        description: edición
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfile'
+      responses: 
+        "200": 
+          description: -Actualizado
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/UpdateProfile'
+        "403":
+          description: Error en permisos
+
+  /follow/{UserId}:
+    post:
+      summary: Seguir a usuario
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del usuario
+      responses: 
+        "204": 
+          description: Actualizado
+        "400":
+          description: Bad Request
+    delete:
+      summary: Eliminar seguido de usuario
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del usuario
+      responses: 
+        "204": 
+          description: Actualizado
+        "400":
+          description: Bad Request
+
+  /favourites/{userId}:
+    get:
+      summary: Obtener los favoritos del usuario
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del usuario
+      responses: 
+        "200": 
+          description: OK
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/Favourites'
+        "404":
+          description: Not Found
+
+    post:
+      summary: Añadir a favoritos
+      requestBody:
+        description: Añadir a favoritos
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Favourites'
+      responses: 
+        "201": 
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/Favourites'
+        "400":
+          description: Error en parámetros
+        "404":
+          description: Not Found
+
+  /favourites/{itemId}:
+    delete:
+      summary: Eliminar favoritos del usuario
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del usuario
+      responses: 
+        "204": 
+          description: Actualizado
+        "400":
+          description: Bad Request
+
+
+          
+
+
+components:
+    schemas:
+      MediaItem:
+        type: object
+        properties:
+          id_external:
+            type: string
+          title:
+            type: string
+          type:
+            type: string
+            enum: [Movie, Book]
+          image_url:
+            type: string
+        example:
+          id_external: "1"
+          title: "Requiem for a dream"
+          type: "Movie"
+          image_url: ""
+
+      Profile:
+        type: object
+        properties:
+          userId:
+            type: string
+          image_url:
+            type: string
+          username:
+            type: string
+          userbio:
+            type: string
+          userfollowers:
+            type: integer
+          userfollowing:
+            type: integer
+            
+      UpdateProfile:
+        type: object
+        properties:
+          image_url:
+            type: string
+          username:
+            type: string
+          userbio:
+            type: string
+          userfavourites:
+            type: string
+      Favourites:
+        type: object
+        properties:
+          id_external:
+            type: string
+          title:
+            type: string
+          type:
+            type: string
+            enum: [Movie, Book]
+          image_url:
+            type: string
+
+
+
+
+              
+
+

@@ -1,0 +1,65 @@
+openapi: 3.0.4
+info:
+  title:  Search Service API
+  description: Microservicio de python para buscar peliculas y libros
+  version: 0.1.9
+
+servers:
+  - url: http://localhost:8000
+    description: Servidor local, de momento
+
+
+paths:
+  /search:
+    get:
+      summary: Buscar peliculas y libros
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+          required: true
+          description: Tipo de búsqueda
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [Movie, Book]
+          required: true
+          description: Tipo de elemento a buscar
+      responses: 
+        "200": 
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MediaItem'
+        "400":
+          description: Error en parámetros
+
+components:
+    schemas:
+      MediaItem:
+        type: object
+        properties:
+          id_external:
+            type: string
+          title:
+            type: string
+          type:
+            type: string
+            enum: [Movie, Book]
+          image_url:
+            type: string
+        example:
+          id_external: "1"
+          title: "Requiem for a dream"
+          type: "Movie"
+          image_url: ""
+
+
+              
+
+

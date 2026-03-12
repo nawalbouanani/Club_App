@@ -1,0 +1,120 @@
+services:
+
+  db-groups:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: groups_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata-groups:/var/lib/postgresql/data
+    networks:
+      - club-network
+
+  db-social:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password123
+      MYSQL_DATABASE: social_db
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: password123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysqldata-social:/var/lib/mysql
+    networks:
+      - club-network
+
+  db-search:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: search_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata-search:/var/lib/postgresql/data
+    networks:
+      - club-network
+
+
+  # Apache Kafka (Mensajería)
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - club-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - club-network
+
+  group-service:
+    build:
+      context: ./apps/backend/group-service
+    ports:
+      - "5001:5001"
+    depends_on:
+      - db-groups
+      - kafka
+    environment:
+      DB_HOST: db-groups
+    networks:
+      - club-network
+
+
+  search-service:
+    build:
+      context: ./apps/backend/search-service
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db-search
+      - kafka
+    environment:
+      DB_HOST: db-search
+    networks:
+      - club-network
+
+
+  social-service:
+    build:
+      context: ./apps/backend/social-service
+    ports:
+      - "8001:8001"
+    depends_on:
+      - db-social
+      - kafka
+    environment:
+      DB_HOST: db-social
+    networks:
+      - club-network
+
+
+volumes:
+  pgdata-groups:
+  pgdata-search:
+  mysqldata-social:
+
+
+networks:
+  club-network:
+    driver: bridge

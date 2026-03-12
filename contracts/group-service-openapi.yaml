@@ -1,0 +1,601 @@
+openapi: 3.0.4
+info:
+  title:  Group Service API
+  description: Microservicio de .NET para los grupos
+  version: 0.1.9
+
+servers:
+  - url: http://localhost:5001
+    description: Servidor local, de momento
+
+paths:
+  /groups:
+    post:
+      security:
+      - BearerAuth: []    
+      summary: Subida de un nuevo grupo
+      requestBody:
+        description: Nuevo grupo
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Group'
+      responses: 
+        "201": 
+          description: Creado
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/Group'
+        "400":
+          description: Error en parámetros
+
+
+  /groups/{groupId}:
+    get:
+      summary: Obtiene la información del grupo
+      parameters:
+        - in: path
+          name: groupId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del grupo
+      responses: 
+        "200": 
+          description: OK
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/Group'
+        "404":
+          description: Not Found
+
+    put:
+      security:
+      - BearerAuth: []
+      summary: Edita la información el grupo
+      parameters:
+        - in: path
+          name: groupId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del grupo
+      requestBody:
+        description: edición
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGroup'
+      responses: 
+        "200": 
+          description: -Actualizado
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/UpdateGroup'
+        "403":
+          description: Error en permisos
+        "401":
+          description: Error
+    delete:
+      security:
+      - BearerAuth: []
+      summary: Elimina el grupo
+      parameters:
+        - in: path
+          name: groupId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del grupo
+      responses: 
+        "204": 
+          description: Actualizado
+        "403":
+          description: Error en permisos
+
+  /groups/{groupId}/users:
+    get:
+      security:
+      - BearerAuth: []
+      summary: Obtiene los miembros del grupo
+      parameters:
+      - in: path
+        name: groupId
+        schema:
+          type: string
+        required: true
+        description: ID numérico de los usuarios del grupo
+      responses: 
+        "200": 
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+        "404":
+          description: Not Found
+    post:
+      security:
+      - BearerAuth: []
+      summary: Se unen miembros en el grupo
+      parameters:
+      - in: path
+        name: groupId
+        schema:
+          type: string
+        required: true
+        description: ID numérico del usuario del grupo nuevo
+      responses: 
+        "201": 
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+        "404":
+          description: Not Found
+
+  /groups/{groupId}/users/{userId}:
+    put:
+      security:
+      - BearerAuth: []
+      summary: Edita el rol del miembro del grup, admin o miembro
+      parameters:
+        - in: pathd
+          name: groupId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del grupo
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del usuario
+      requestBody:
+        description: edición
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMember'
+      responses: 
+        "200": 
+          description: -Actualizado
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/UpdateMember'
+        "403":
+          description: Error en permisos
+        "401":
+          description: Error
+
+    delete:
+      security:
+      - BearerAuth: []
+      summary: Elimina miembro del grupo (solo admin)
+      parameters:
+        - in: path
+          name: groupId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del grupo
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del usuario
+      responses: 
+        "204": 
+          description: Eliminado
+        "403":
+          description: Error en permisos
+
+  /groups/{groupId}/goals:
+    get:
+      summary: Obtiene los retos del grupo
+      parameters:
+      - in: path
+        name: groupId
+        schema:
+          type: string
+        required: true
+        description: ID numérico del reto
+      responses: 
+        "200": 
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Goal'
+    post:
+      security:
+      - BearerAuth: []
+      summary: Subida del reto semala del grupo (solo admin)
+      parameters:
+      - in: path
+        name: groupId
+        schema:
+          type: string
+        required: true
+        description: ID numérico del nuevo goal
+      requestBody:
+        description: edición
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Goal'
+      responses: 
+        "201": 
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Goal'
+        "404":
+          description: Not Found
+
+  /groups/{groupId}/goals/{goalId}:
+    get:
+      security:
+      - BearerAuth: []
+      summary: Obtiene las características del reto del grupo
+      parameters:
+      - in: path
+        name: goalId
+        schema:
+          type: string
+        required: true
+        description: ID numérico del reto
+      responses: 
+        "200": 
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+    put:
+      security:
+      - BearerAuth: []
+      summary: Edición del reto del grupo (solo el que sigue activo)
+      parameters:
+        - in: path
+          name: groupId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del grupo
+        - in: path
+          name: goalId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del reto
+      requestBody:
+        description: edición
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGoal'
+      responses: 
+        "200": 
+          description: -Actualizado
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/UpdateGoal'
+        "403":
+          description: Error en permisos
+        "401":
+          description: Error
+
+
+  /groups/{groupId}/users/{userId}/progress:
+    get:
+      security:
+      - BearerAuth: []
+      summary: Obtiene el progreso de cada miembro del grupo
+      parameters:
+      - in: path
+        name: userId
+        schema:
+          type: string
+        required: true
+        description: ID numérico del usuario
+      responses: 
+        "200": 
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Progress'
+    post:
+      security:
+      - BearerAuth: []
+      summary: Se publica el progreso del reto del usuario
+      parameters:
+      - in: path
+        name: userId
+        schema:
+          type: string
+        required: true
+        description: ID numérico del usuario
+      requestBody:
+        description: edición
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Progress'
+      responses: 
+        "201": 
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Progress'
+        "404":
+          description: Not Found
+  
+  /groups/{groupId}/messages:
+    get:
+      security:
+      - BearerAuth: []
+      summary: Obtiene los mensajes del grupo
+      parameters:
+      - in: path
+        name: groupId
+        schema:
+          type: string
+        required: true
+        description: ID numérico del grupo
+      responses: 
+        "200": 
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+    post:
+      security:
+      - BearerAuth: []
+      summary: Se publica el mensaje en el grupo
+      parameters:
+      - in: path
+        name: groupId
+        schema:
+          type: string
+        required: true
+        description: ID numérico del grupo
+      requestBody:
+        description: edición
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Message'
+      responses: 
+        "201": 
+          description: Creado
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/Message'
+        "404":
+          description: Not Found
+
+  /groups/{groupId}/messages/{messageId}:
+    put:
+      security:
+      - BearerAuth: []      
+      summary: Edita el mensaje del grupo (solo el que lo ha escrito)
+      parameters:
+        - in: path
+          name: groupId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del grupo
+        - in: path
+          name: messageId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del mensaje
+      requestBody:
+        description: edición
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Message'
+      responses: 
+        "200": 
+          description: -Actualizado
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/Message'
+        "403":
+          description: Error en permisos
+        "401":
+          description: Error
+    delete:
+      security:
+      - BearerAuth: []
+      summary: Elimina el mensaje del grupo (solo el que lo ha escrito)
+      parameters:
+        - in: path
+          name: messageId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del mensaje
+        - in: path
+          name: groupId
+          schema:
+            type: string
+          required: true
+          description: ID numérico del grupo
+      responses: 
+        "204": 
+          description: Eliminado
+        "403":
+          description: Error en permisos
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Group:
+      type: object
+      properties:
+        groupId:
+          type: string
+        image_url:
+          type: string
+        groupname:
+          type: string
+        groupbio:
+          type: string
+        type:
+          type: string
+          enum: [Movie, Book, Mix]
+        groupmembers:
+          type: array
+          items:
+            type: string
+        groupadmin:
+          type: array
+          items:
+            type: string
+        groupgoals:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+
+    UpdateGroup:
+      type: object
+      properties:
+        image_url:
+          type: string
+        groupname:
+          type: string
+        groupbio:
+          type: string
+        type:
+          type: string
+          enum: [Movie, Book, Mix]
+
+    Member:
+      type: object
+      properties:
+        userId: 
+          type: string
+        groupId:
+          type: string
+        type:
+          type: string
+          enum: [Admin, User, None]
+
+    
+    UpdateMember:
+      type: object
+      properties:
+        groupId:
+          type: string
+        type:
+          type: string
+          enum: [Admin, User]
+
+    Goal:
+      type: object
+      properties:
+        goalId:
+          type: string
+        goalDescription:
+          type: string
+        type:
+          type: string
+          enum: [Movie, Book]
+        created_at:
+          type: string
+          format: date-time
+        groupId:
+          type: string
+        externalId:
+          type: string
+
+    UpdateGoal:
+      type: object
+      properties:
+        goalDescription:
+          type: string
+        type:
+          type: string
+          enum: [Movie, Book]
+
+    Progress:
+      type: object
+      properties:
+        goalId:
+          type: string
+        groupId:
+          type: string   
+        userId:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Completed]
+
+    Message:
+      type: object
+      properties:
+        messageId:
+          type: string
+        userId:
+          type: string
+        groupId:
+          type: string
+        message:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+        
+
+
+
+
