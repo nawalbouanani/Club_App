@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "lEM04h6xCSO9AKemRoXx1YOeA5YyzYrrSPUUwFJjKiA=",
+  "Source": "group-service",
+  "BasePath": "_content/group-service",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

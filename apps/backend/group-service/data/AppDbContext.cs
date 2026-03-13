@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using GroupService.Models;
+using GroupService.Domain.Entities;
 
 namespace GroupService.Data
 {
@@ -12,6 +12,5 @@ namespace GroupService.Data
         public DbSet<Goal> Goals { get; set; }
         public DbSet<Progress> Progress { get; set; }
         public DbSet<Message> Messages { get; set; }
-
     }
 }
