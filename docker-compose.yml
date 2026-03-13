@@ -91,6 +91,7 @@ services:
       - kafka
     environment:
       DB_HOST: db-search
+      TMDB_API_KEY: eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJkN2IyMzI2NzgxM2JiOTVlNTU5NmM3MWViYTIyY2VlNCIsIm5iZiI6MTc3MjIwODQzOC43NTcsInN1YiI6IjY5YTFjMTM2OGY1MGNiMGU0ZWYxY2RiMSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.bIi6HZgFVpBDBb89bpCjBDsuhoKdrxnaQpwjHtZZHAM
     networks:
       - club-network
 
