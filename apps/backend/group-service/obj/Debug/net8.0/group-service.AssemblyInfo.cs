@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("group-service")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+854b590a1cb6d533cb121f35232032985efee344")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4dc0a05e4cec0ef48c86444ab7f0596641f41939")]
 [assembly: System.Reflection.AssemblyProductAttribute("group-service")]
 [assembly: System.Reflection.AssemblyTitleAttribute("group-service")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using GroupService.Data;
-using GroupService.Models;
+using GroupService.Domain.Entities;
+using GroupService.Domain.Interfaces;
 
 namespace GroupService.Controllers
 {
@@ -8,52 +8,50 @@ namespace GroupService.Controllers
     [Route("api/groups/{groupId}/users")]
     public class MembersController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IMemberRepository _repository;
 
-        public MembersController(AppDbContext context)
+        public MembersController(IMemberRepository repository)
         {
-            _context = context;
+            _repository = repository;
         }
 
-        [HttpGet("{id}")]
-        public IActionResult Get(string id)
+        [HttpGet]
+        public async Task<IActionResult> GetAll(int groupId)
         {
-            var member = _context.Members.Find(id);
-            if  (member == null)
-            {
-                return NotFound();
-            }
-            return Ok(member);
+            var members = await _repository.GetByGroupAsync(groupId);
+            return Ok(members);
+        }
 
+        [HttpGet("{memberId}")]
+        public async Task<IActionResult> Get(int groupId, int memberId)
+        {
+            var member = await _repository.GetByIdAsync(groupId, memberId);
+            if (member == null) return NotFound();
+            return Ok(member);
         }
 
         [HttpPost]
-        public IActionResult Post([FromBody] Member member)
+        public async Task<IActionResult> Post(int groupId, [FromBody] Member member)
         {
-            _context.Members.Add(member);
-            _context.SaveChanges();
-            return Ok(member);
-            
+            member.GroupId = groupId;
+            var created = await _repository.CreateAsync(member);
+            return CreatedAtAction(nameof(Get), new { groupId, memberId = created.Id }, created);
         }
 
-        [HttpPut("{id}")]
-        public IActionResult Put(string id, [FromBody] Member member)
+        [HttpPut("{memberId}")]
+        public async Task<IActionResult> Put(int groupId, int memberId, [FromBody] Member member)
         {
-            _context.Members.Update(member);
-            _context.SaveChanges();
-            return Ok(member);
+            member.Id = memberId;
+            member.GroupId = groupId;
+            var updated = await _repository.UpdateAsync(member);
+            return Ok(updated);
         }
 
-        [HttpDelete("{id}")]
-        public IActionResult Delete(string id)
+        [HttpDelete("{memberId}")]
+        public async Task<IActionResult> Delete(int groupId, int memberId)
         {
-            var member = _context.Members.Find(id);
-            if (member == null) return NotFound();
-            _context.Members.Remove(member);
+            await _repository.DeleteAsync(groupId, memberId);
             return NoContent();
         }
-
-
-        // aquí van los endpoints
     }
 }

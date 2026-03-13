@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using GroupService.Data;
-using GroupService.Models;
+using GroupService.Domain.Entities;
+using GroupService.Domain.Interfaces;
 
 namespace GroupService.Controllers
 {
@@ -8,35 +8,28 @@ namespace GroupService.Controllers
     [Route("api/groups/{groupId}/users/{userId}/progress")]
     public class ProgressController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IProgressRepository _repository;
 
-        public ProgressController(AppDbContext context)
+        public ProgressController(IProgressRepository repository)
         {
-            _context = context;
+            _repository = repository;
         }
 
-        [HttpGet("{id}")]
-        public IActionResult Get(string id)
+        [HttpGet]
+        public async Task<IActionResult> Get(int groupId, string userId)
         {
-            var progress = _context.Progress.Find(id);
-            if  (progress == null)
-            {
-                return NotFound();
-            }
+            var progress = await _repository.GetByIdAsync(groupId, userId);
+            if (progress == null) return NotFound();
             return Ok(progress);
-
         }
 
         [HttpPost]
-        public IActionResult Post([FromBody] Progress progress)
+        public async Task<IActionResult> Post(int groupId, string userId, [FromBody] Progress progress)
         {
-            _context.Progress.Add(progress);
-            _context.SaveChanges();
-            return Ok(progress);
-            
+            progress.GroupId = groupId;
+            progress.UserId = userId;
+            var created = await _repository.CreateAsync(progress);
+            return Ok(created);
         }
-
-
-        // aquí van los endpoints
     }
 }

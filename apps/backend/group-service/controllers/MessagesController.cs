@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using GroupService.Data;
-using GroupService.Models;
+using GroupService.Domain.Entities;
+using GroupService.Domain.Interfaces;
 
 namespace GroupService.Controllers
 {
@@ -8,53 +8,50 @@ namespace GroupService.Controllers
     [Route("api/groups/{groupId}/messages")]
     public class MessagesController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IMessageRepository _repository;
 
-        public MessagesController(AppDbContext context)
+        public MessagesController(IMessageRepository repository)
         {
-            _context = context;
+            _repository = repository;
         }
 
-        
-        [HttpGet("{id}")]
-        public IActionResult Get(string id)
+        [HttpGet]
+        public async Task<IActionResult> GetAll(int groupId)
         {
-            var message = _context.Messages.Find(id);
-            if  (message == null)
-            {
-                return NotFound();
-            }
-            return Ok(message);
+            var messages = await _repository.GetByGroupAsync(groupId);
+            return Ok(messages);
+        }
 
+        [HttpGet("{messageId}")]
+        public async Task<IActionResult> Get(int groupId, int messageId)
+        {
+            var message = await _repository.GetByIdAsync(groupId, messageId);
+            if (message == null) return NotFound();
+            return Ok(message);
         }
 
         [HttpPost]
-        public IActionResult Post([FromBody] Message message)
+        public async Task<IActionResult> Post(int groupId, [FromBody] Message message)
         {
-            _context.Messages.Add(message);
-            _context.SaveChanges();
-            return Ok(message);
-            
+            message.GroupId = groupId;
+            var created = await _repository.CreateAsync(message);
+            return CreatedAtAction(nameof(Get), new { groupId, messageId = created.Id }, created);
         }
 
-        [HttpPut("{id}")]
-        public IActionResult Put(string id, [FromBody] Message message)
+        [HttpPut("{messageId}")]
+        public async Task<IActionResult> Put(int groupId, int messageId, [FromBody] Message message)
         {
-            _context.Messages.Update(message);
-            _context.SaveChanges();
-            return Ok(message);
+            message.Id = messageId;
+            message.GroupId = groupId;
+            var updated = await _repository.UpdateAsync(message);
+            return Ok(updated);
         }
 
-        [HttpDelete("{id}")]
-        public IActionResult Delete(string id)
+        [HttpDelete("{messageId}")]
+        public async Task<IActionResult> Delete(int groupId, int messageId)
         {
-            var message = _context.Messages.Find(id);
-            if (message == null) return NotFound();
-            _context.Messages.Remove(message);
+            await _repository.DeleteAsync(groupId, messageId);
             return NoContent();
         }
-
-
-        // aquí van los endpoints
     }
 }

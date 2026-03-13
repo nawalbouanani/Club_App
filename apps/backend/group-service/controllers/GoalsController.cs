@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using GroupService.Data;
-using GroupService.Models;
+using GroupService.Domain.Entities;
+using GroupService.Domain.Interfaces;
 
 namespace GroupService.Controllers
 {
@@ -8,43 +8,43 @@ namespace GroupService.Controllers
     [Route("api/groups/{groupId}/goals")]
     public class GoalsController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IGoalRepository _repository;
 
-        public GoalsController(AppDbContext context)
+        public GoalsController(IGoalRepository repository)
         {
-            _context = context;
+            _repository = repository;
         }
 
-        [HttpGet("{id}")]
-        public IActionResult Get(string id)
+        [HttpGet]
+        public async Task<IActionResult> GetAll(int groupId)
         {
-            var goal = _context.Goals.Find(id);
-            if  (goal == null)
-            {
-                return NotFound();
-            }
-            return Ok(goal);
+            var goals = await _repository.GetByGroupAsync(groupId);
+            return Ok(goals);
+        }
 
+        [HttpGet("{goalId}")]
+        public async Task<IActionResult> Get(int groupId, int goalId)
+        {
+            var goal = await _repository.GetByIdAsync(groupId, goalId);
+            if (goal == null) return NotFound();
+            return Ok(goal);
         }
 
         [HttpPost]
-        public IActionResult Post([FromBody] Goal goal)
+        public async Task<IActionResult> Post(int groupId, [FromBody] Goal goal)
         {
-            _context.Goals.Add(goal);
-            _context.SaveChanges();
-            return Ok(goal);
-            
+            goal.GroupId = groupId;
+            var created = await _repository.CreateAsync(goal);
+            return CreatedAtAction(nameof(Get), new { groupId, goalId = created.Id }, created);
         }
 
-        [HttpPut("{id}")]
-        public IActionResult Put(string id, [FromBody] Goal goal)
+        [HttpPut("{goalId}")]
+        public async Task<IActionResult> Put(int groupId, int goalId, [FromBody] Goal goal)
         {
-            _context.Goals.Update(goal);
-            _context.SaveChanges();
-            return Ok(goal);
+            goal.Id = goalId;
+            goal.GroupId = groupId;
+            var updated = await _repository.UpdateAsync(goal);
+            return Ok(updated);
         }
-
-
-        // aquí van los endpoints
     }
 }
