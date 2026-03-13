@@ -1,1 +1,0 @@
-// Modelos movidos a Domain/Entities/Group.cs
