@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Application\UseCases\LoginUser;
+use App\Application\UseCases\RegisterUser;
+use App\Models\User as EloquentUser;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public function __construct(
+        private readonly RegisterUser $registerUser,
+        private readonly LoginUser $loginUser,
+    ) {}
+
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -17,9 +23,14 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $user = User::create($validated);
+        $user = $this->registerUser->execute(
+            $validated['name'],
+            $validated['email'],
+            $validated['password'],
+        );
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $eloquentUser = EloquentUser::find($user->id);
+        $token = $eloquentUser->createToken('auth_token')->plainTextToken;
 
         return response()->json([
             'user'         => $user,
@@ -35,14 +46,19 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        if (!Auth::attempt($request->only('email', 'password'))) {
+        $user = $this->loginUser->execute(
+            $request->email,
+            $request->password,
+        );
+
+        if (!$user) {
             throw ValidationException::withMessages([
                 'email' => ['Las credenciales no son correctas.'],
             ]);
         }
 
-        $user  = Auth::user();
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $eloquentUser = EloquentUser::find($user->id);
+        $token = $eloquentUser->createToken('auth_token')->plainTextToken;
 
         return response()->json([
             'user'         => $user,
